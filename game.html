@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Võ Lâm Idle"><!-- iPhone: Chia sẻ → Thêm vào MH chính, mở từ biểu tượng = toàn màn hình (Safari không có Fullscreen API trên iPhone) -->
+<title>Võ Lâm Web</title>
+<meta name="author" content="Heo Búy"><meta name="copyright" content="© 2026 Heo Búy — Võ Lâm Web"><!-- chữ ký bản gốc (anh 11/11 — src/game/an-ky.js) -->
+<link rel="stylesheet" href="src/game/game.css">
+<link rel="preload" as="image" href="assets/ui/dang-nhap/login.webp"><!-- ảnh nền màn đăng nhập: tải ngay lúc mở trang, khỏi hiện trễ -->
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- đang tải -->
+<section id="s-load" class="screen on"><div class="box"><h1>Võ Lâm Web</h1><p id="load-msg">Đang tải…</p><button id="load-lai" class="main" style="display:none;margin-top:10px">Tải lại</button></div></section>
+
+<!-- đăng nhập máy chủ chung (chay-game.js + may-chu/; tài khoản do quản trị tạo: Tao_Tai_Khoan.bat) -->
+<section id="s-login" class="screen">
+  <form class="box login" id="lg-form">
+    <h1>Võ Lâm Web</h1>
+    <div class="lg-sv" id="lg-sv"></div>
+    <label>Tài khoản<input id="lg-name" name="username" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false"></label>
+    <label>Mật khẩu<input id="lg-pass" name="password" type="password" autocomplete="current-password" maxlength="64"></label>
+    <div class="lg-err" id="lg-err"></div>
+    <div class="row end"><button class="main" type="submit" id="lg-ok">Đăng nhập</button></div>
+    <p class="lg-note" id="dk-note">Chưa có tài khoản? Bấm <b>Tạo tài khoản mới</b> bên dưới để tự đăng ký.</p>
+    <div class="row end"><button class="ghost" type="button" id="dk-mo">Tạo tài khoản mới</button></div>
+    <div id="dk-box" hidden>
+      <label>Tên tài khoản mới<input id="dk-ten" autocomplete="off" maxlength="20" autocapitalize="off" spellcheck="false" placeholder="3–20 ký tự: chữ thường, số, _"></label>
+      <label>Mật khẩu (ít nhất 6 ký tự)<input id="dk-mk" type="password" autocomplete="new-password" maxlength="64"></label>
+      <label>Nhập lại mật khẩu<input id="dk-mk2" type="password" autocomplete="new-password" maxlength="64"></label>
+      <div class="lg-err" id="dk-msg"></div>
+      <div class="row end"><button class="ghost" type="button" id="dk-huy">Hủy</button><button class="main" type="button" id="dk-ok">Đăng ký</button></div>
+    </div>
+    <div class="lg-chiase">Chào mừng anh em đến với webgame giải trí</div>
+  </form>
+</section>
+
+<!-- đổi mật khẩu lần đầu (anh 10/11 — tài khoản quản trị tạo / đặt lại mật khẩu: may-chu/bao-mat.js batDoiMk; main.js doiMkScreen) -->
+<section id="s-doimk" class="screen">
+  <form class="box login" id="dm-form">
+    <h1>Đổi mật khẩu</h1>
+    <div class="lg-sv">Tài khoản <b id="dm-tk"></b></div>
+    <input id="dm-ten" name="username" autocomplete="username" hidden>
+    <p class="lg-note dm-note">Tài khoản đang dùng mật khẩu do quản trị cấp. Hãy đặt mật khẩu riêng của bạn trước khi vào game: ít nhất 6 ký tự, khác tên tài khoản. Không chia sẻ mật khẩu cho người khác.</p>
+    <label>Mật khẩu quản trị cấp<input id="dm-cu" type="password" autocomplete="current-password" maxlength="64"></label>
+    <label>Mật khẩu mới<input id="dm-moi" type="password" autocomplete="new-password" maxlength="64"></label>
+    <label>Nhập lại mật khẩu mới<input id="dm-lai" type="password" autocomplete="new-password" maxlength="64"></label>
+    <div class="lg-err" id="dm-err"></div>
+    <div class="row end"><button class="ghost" type="button" id="dm-thoat">Đăng xuất</button><button class="main" type="submit" id="dm-ok">Đổi mật khẩu</button></div>
+  </form>
+</section>
+
+<!-- chọn nhân vật (mô phỏng màn chọn nhân vật của bản 2, js/csel.js) -->
+<section id="s-select" class="screen csel">
+  <div class="cs-top"><h1>Chọn Nhân Vật</h1><div class="cs-sub">Hùng Bá Thiên Hạ · Sơn Hà Xã Tắc</div>
+    <div class="cs-chiase">Chào mừng anh em đến với webgame giải trí</div></div>
+  <div class="cs-row" id="cs-row"></div>
+  <div class="cs-panel" id="cs-panel"></div>
+</section>
+
+<!-- chọn server -->
+<section id="s-server" class="screen">
+  <div class="box wide">
+    <h1>Chọn máy chủ</h1>
+    <div class="cards" id="servers"></div>
+    <div class="row end"><button class="ghost" id="sv-back">Quay lại</button></div>
+  </div>
+</section>
+
+<!-- tạo nhân vật (theo bản 2 js/ui.js pickFaction: chọn giới + hệ + ngoại hiệu; nhập môn phái ở cấp 10) -->
+<section id="s-create" class="screen cc">
+  <div class="cc-top"><div class="cc-title">Hùng Bá Thiên Hạ</div><div class="cc-ver" id="cc-ver"></div></div>
+  <div class="cc-mid">
+    <div class="cc-char" data-sx="m"><div class="cc-vp"><i></i></div><div class="cc-tag">NAM NHÂN</div></div>
+    <div class="cc-pillar"><div class="cc-glow"></div><div id="cc-series"></div></div>
+    <div class="cc-char" data-sx="f"><div class="cc-vp"><i></i></div><div class="cc-tag">NỮ HIỆP</div></div>
+  </div>
+  <div class="cc-bot">
+    <div class="cc-desc"><div id="cc-detail"></div><div class="cc-warn" id="cc-warn"></div></div>
+    <div class="cc-bar">
+      <button id="cc-cancel">Hủy</button>
+      <div class="cc-name"><span>Ngoại Hiệu:</span><input id="cc-name" maxlength="14" autocomplete="off" placeholder="Nhập tên nhân vật (2 - 14 ký tự)..."></div>
+      <button id="cc-ok" class="ok">OK</button>
+    </div>
+    <div class="cc-err" id="cc-err"></div>
+  </div>
+</section>
+
+<!-- trong game: giao diện giống client PC, src/game/hud.js dựng vào đây -->
+<section id="hud" class="hud"></section>
+
+<script type="module" src="src/game/main.js"></script>
+<script type="module" src="src/game/dang-ky.js"></script><!-- tự đăng ký tài khoản ở màn đăng nhập (POST /api/dang-ky — may-chu/api.js) -->
+</body>
+</html>
